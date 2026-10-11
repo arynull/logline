@@ -1,4 +1,5 @@
 """Command-line interface for logline."""
+
 from __future__ import annotations
 
 import argparse
@@ -28,9 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument(
-        "--version", action="version", version=f"logline {__version__}"
-    )
+    parser.add_argument("--version", action="version", version=f"logline {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_new = sub.add_parser("new", help="Create a new journal entry.")
@@ -41,9 +40,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_new.add_argument(
         "-b", "--body", default="", help="Entry body text (default: empty)."
     )
-    p_new.add_argument(
-        "--mood", default="", help="Entry mood text (default: empty)."
-    )
+    p_new.add_argument("--mood", default="", help="Entry mood text (default: empty).")
     p_new.add_argument(
         "--tags",
         default="",
@@ -68,9 +65,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_show = sub.add_parser("show", help="Show a single entry.")
     p_show.add_argument("id", type=int, help="Numeric entry id.")
 
-    p_search = sub.add_parser(
-        "search", help="Full-text search over title and body."
-    )
+    p_search = sub.add_parser("search", help="Full-text search over title and body.")
     p_search.add_argument("query", help="FTS5 query string.")
 
     p_random = sub.add_parser("random", help="Show a random journal entry.")
@@ -94,12 +89,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_edit.add_argument(
         "--tags", default=None, help="New comma-separated tags ('' clears)."
     )
-    p_edit.add_argument(
-        "--clear-mood", action="store_true", help="Set mood to empty."
-    )
-    p_edit.add_argument(
-        "--clear-tags", action="store_true", help="Set tags to empty."
-    )
+    p_edit.add_argument("--clear-mood", action="store_true", help="Set mood to empty.")
+    p_edit.add_argument("--clear-tags", action="store_true", help="Set tags to empty.")
 
     sub.add_parser(
         "stats",
@@ -116,9 +107,7 @@ def build_parser() -> argparse.ArgumentParser:
         "including today; --month: last 30 days including today.",
     )
     span = p_report.add_mutually_exclusive_group()
-    span.add_argument(
-        "--week", action="store_true", help="Last 7 UTC days (default)."
-    )
+    span.add_argument("--week", action="store_true", help="Last 7 UTC days (default).")
     span.add_argument("--month", action="store_true", help="Last 30 UTC days.")
     p_report.add_argument(
         "-o", "--output", default=None, help="Write the report to FILE."
@@ -137,18 +126,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Month to show as YYYY-MM (default: current UTC month).",
     )
 
-    p_export = sub.add_parser(
-        "export", help="Export entries as JSON (oldest first)."
-    )
+    p_export = sub.add_parser("export", help="Export entries as JSON (oldest first).")
     p_export.add_argument(
         "--since", default=None, help="Earliest calendar date (YYYY-MM-DD)."
     )
     p_export.add_argument(
         "--until", default=None, help="Latest calendar date (YYYY-MM-DD)."
     )
-    p_export.add_argument(
-        "--tag", default=None, help="Filter by a single tag."
-    )
+    p_export.add_argument("--tag", default=None, help="Filter by a single tag.")
     p_export.add_argument(
         "-o", "--output", default=None, help="Write the JSON to FILE."
     )
@@ -210,9 +195,7 @@ def main(argv: list[str] | None = None) -> int:
             if not args.title.strip():
                 parser.error("title must not be empty")
             if len(args.title) > db.MAX_TITLE_LENGTH:
-                parser.error(
-                    f"title must be at most {db.MAX_TITLE_LENGTH} characters"
-                )
+                parser.error(f"title must be at most {db.MAX_TITLE_LENGTH} characters")
             if args.stdin and args.body:
                 parser.error("--stdin and --body cannot be used together")
             body = _read_stdin_body() if args.stdin else args.body
@@ -220,9 +203,7 @@ def main(argv: list[str] | None = None) -> int:
             if conn_ctx is None:
                 return 1
             with conn_ctx as conn:
-                entry_id = db.create_entry(
-                    conn, args.title, body, args.mood, args.tags
-                )
+                entry_id = db.create_entry(conn, args.title, body, args.mood, args.tags)
             print(entry_id)
             return 0
 
@@ -245,8 +226,8 @@ def main(argv: list[str] | None = None) -> int:
                     since=args.since,
                     until=args.until,
                 )
-            for entry in entries:
-                print(f"{entry['id']}  {entry['created_at']}  {entry['title']}")
+            for row in entries:
+                print(f"{row['id']}  {row['created_at']}  {row['title']}")
             return 0
 
         if args.command == "show":
@@ -272,8 +253,8 @@ def main(argv: list[str] | None = None) -> int:
                     entries = db.search_entries(conn, args.query)
                 except ValueError as exc:
                     parser.error(str(exc))
-            for entry in entries:
-                print(f"{entry['id']}  {entry['created_at']}  {entry['title']}")
+            for row in entries:
+                print(f"{row['id']}  {row['created_at']}  {row['title']}")
             return 0
 
         if args.command == "random":
@@ -281,9 +262,7 @@ def main(argv: list[str] | None = None) -> int:
             if conn_ctx is None:
                 return 1
             with conn_ctx as conn:
-                entry = db.get_random_entry(
-                    conn, mood=args.mood, tag=args.tag
-                )
+                entry = db.get_random_entry(conn, mood=args.mood, tag=args.tag)
             if entry is None:
                 print("no entries found", file=sys.stderr)
                 return 1
@@ -402,13 +381,10 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"no entry with id {args.id}", file=sys.stderr)
                     return 1
                 if not args.yes:
-                    print(
-                        f"{entry['id']}  {entry['created_at']}  {entry['title']}"
-                    )
+                    print(f"{entry['id']}  {entry['created_at']}  {entry['title']}")
                     try:
                         answer = input(
-                            f'Delete entry {entry["id"]} '
-                            f'"{entry["title"]}"? [y/N]: '
+                            f'Delete entry {entry["id"]} "{entry["title"]}"? [y/N]: '
                         )
                     except (EOFError, OSError):
                         print("Aborted.")

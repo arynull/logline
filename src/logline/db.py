@@ -1,4 +1,5 @@
 """SQLite storage layer for logline entries."""
+
 from __future__ import annotations
 
 import contextlib
@@ -18,6 +19,7 @@ MAX_TITLE_LENGTH = 500
 
 class InvalidDatabaseError(ValueError):
     """Raised when the db file is not a usable logline database."""
+
 
 SCHEMA_V2 = """\
 CREATE TABLE IF NOT EXISTS entries(
@@ -133,9 +135,7 @@ def init_db(conn: sqlite3.Connection) -> None:
         _ensure_v2_objects(conn)
         conn.commit()
     else:
-        raise InvalidDatabaseError(
-            f"unsupported logline schema version: {version}"
-        )
+        raise InvalidDatabaseError(f"unsupported logline schema version: {version}")
 
 
 def connect(db_path: Path | None = None) -> sqlite3.Connection:
@@ -149,9 +149,7 @@ def connect(db_path: Path | None = None) -> sqlite3.Connection:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        raise InvalidDatabaseError(
-            f"cannot open logline database: {exc}"
-        ) from exc
+        raise InvalidDatabaseError(f"cannot open logline database: {exc}") from exc
     conn: sqlite3.Connection | None = None
     try:
         conn = sqlite3.connect(str(path))
@@ -163,12 +161,8 @@ def connect(db_path: Path | None = None) -> sqlite3.Connection:
                 conn.close()
         lowered = str(exc).lower()
         if "unable to open" in lowered or "readonly" in lowered:
-            raise InvalidDatabaseError(
-                f"cannot open logline database: {exc}"
-            ) from exc
-        raise InvalidDatabaseError(
-            "database is not a valid logline database"
-        ) from exc
+            raise InvalidDatabaseError(f"cannot open logline database: {exc}") from exc
+        raise InvalidDatabaseError("database is not a valid logline database") from exc
     return conn
 
 
@@ -212,9 +206,7 @@ def create_entry(
     if not title.strip():
         raise ValueError("title must not be empty")
     if len(title) > MAX_TITLE_LENGTH:
-        raise ValueError(
-            f"title must be at most {MAX_TITLE_LENGTH} characters"
-        )
+        raise ValueError(f"title must be at most {MAX_TITLE_LENGTH} characters")
     cursor = conn.execute(
         "INSERT INTO entries (title, body, created_at, mood, tags)"
         " VALUES (?, ?, ?, ?, ?)",
@@ -222,7 +214,8 @@ def create_entry(
     )
     conn.commit()
     row_id = cursor.lastrowid
-    assert row_id is not None
+    if row_id is None:
+        raise sqlite3.DatabaseError("insert failed: no row id")
     return row_id
 
 
@@ -249,9 +242,7 @@ def list_entries(
             clauses.append("1 = 0")
         else:
             escaped = (
-                wanted.replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_")
+                wanted.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             )
             clauses.append("(',' || tags || ',') LIKE ? ESCAPE '\\'")
             params.append(f"%,{escaped},%")
@@ -291,9 +282,7 @@ def get_random_entry(
             clauses.append("1 = 0")
         else:
             escaped = (
-                wanted.replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_")
+                wanted.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             )
             clauses.append("(',' || tags || ',') LIKE ? ESCAPE '\\'")
             params.append(f"%,{escaped},%")
@@ -344,9 +333,7 @@ def update_entry(
         if not title.strip():
             raise ValueError("title must not be empty")
         if len(title) > MAX_TITLE_LENGTH:
-            raise ValueError(
-                f"title must be at most {MAX_TITLE_LENGTH} characters"
-            )
+            raise ValueError(f"title must be at most {MAX_TITLE_LENGTH} characters")
     assignments: list[str] = []
     params: list[str] = []
     for column, value in (
@@ -361,8 +348,10 @@ def update_entry(
     if not assignments:
         return True
     params.append(str(entry_id))
+    # Column names come from the hardcoded allowlist above; values are ?-parameterized.
     conn.execute(
-        f"UPDATE entries SET {', '.join(assignments)} WHERE id = ?", params
+        f"UPDATE entries SET {', '.join(assignments)} WHERE id = ?",  # nosec B608
+        params,
     )
     conn.commit()
     return True
@@ -416,9 +405,7 @@ def get_entry_days(conn: sqlite3.Connection) -> set[date]:
     return _entry_days(conn)
 
 
-def compute_stats(
-    conn: sqlite3.Connection, today: date | None = None
-) -> Stats:
+def compute_stats(conn: sqlite3.Connection, today: date | None = None) -> Stats:
     """Compute journal stats. Pure function of the DB (+ ``today``).
 
     Streaks count consecutive UTC calendar days with >=1 entry.

@@ -4,6 +4,7 @@ All helpers here are pure functions of their inputs (plus a DB
 connection) so they are unit-testable without the CLI. "Day" always
 means UTC calendar date derived from ``created_at``.
 """
+
 from __future__ import annotations
 
 import calendar
@@ -37,16 +38,12 @@ def fetch_period_entries(
 
     Entries within a day are newest-first (id descending).
     """
-    rows = db.list_entries(
-        conn, since=start.isoformat(), until=end.isoformat()
-    )
+    rows = db.list_entries(conn, since=start.isoformat(), until=end.isoformat())
     by_day: dict[str, list[sqlite3.Row]] = {}
     for row in rows:
         by_day.setdefault(row["created_at"][:10], []).append(row)
     for day_rows in by_day.values():
-        day_rows.sort(
-            key=lambda r: (r["created_at"], r["id"]), reverse=True
-        )
+        day_rows.sort(key=lambda r: (r["created_at"], r["id"]), reverse=True)
     return dict(sorted(by_day.items(), reverse=True))
 
 
@@ -75,9 +72,7 @@ def render_report(
     start_s = start.isoformat() if isinstance(start, date) else str(start)
     end_s = end.isoformat() if isinstance(end, date) else str(end)
     lines = [f"# Journal report — {start_s} to {end_s}", ""]
-    days = sorted(
-        [(d, e) for d, e in entries_by_day.items() if e], reverse=True
-    )
+    days = sorted([(d, e) for d, e in entries_by_day.items() if e], reverse=True)
     if not days:
         lines.append("No entries.")
         return "\n".join(lines) + "\n"
@@ -112,10 +107,7 @@ def export_entries(
     ValueError.
     """
     rows = db.list_entries(conn, tag=tag, since=since, until=until)
-    return [
-        {key: row[key] for key in EXPORT_KEYS}
-        for row in reversed(rows)
-    ]
+    return [{key: row[key] for key in EXPORT_KEYS} for row in reversed(rows)]
 
 
 def serialize_export(entries: list[dict[str, Any]]) -> str:
