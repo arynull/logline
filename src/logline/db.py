@@ -225,14 +225,17 @@ def list_entries(
     tag: str | None = None,
     since: str | None = None,
     until: str | None = None,
+    limit: int | None = None,
 ) -> list[sqlite3.Row]:
     """Return entries newest-first, AND-combining any given filters.
 
     ``since``/``until`` are inclusive YYYY-MM-DD calendar dates compared
-    against the entry's date; invalid values raise ValueError.
+    against the entry's date; invalid values raise ValueError. ``limit``,
+    when given, caps the number of rows (newest first) and must be a
+    positive integer.
     """
     clauses: list[str] = []
-    params: list[str] = []
+    params: list[str | int] = []
     if mood is not None:
         clauses.append("mood = ?")
         params.append(mood)
@@ -258,6 +261,11 @@ def list_entries(
     if clauses:
         query += " WHERE " + " AND ".join(clauses)
     query += " ORDER BY id DESC"
+    if limit is not None:
+        if limit < 1:
+            raise ValueError("limit must be a positive integer")
+        query += " LIMIT ?"
+        params.append(limit)
     return list(conn.execute(query, params))
 
 

@@ -61,6 +61,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument(
         "--until", default=None, help="Latest calendar date (YYYY-MM-DD)."
     )
+    p_list.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Show at most N entries, newest first (default: all).",
+    )
 
     p_show = sub.add_parser("show", help="Show a single entry.")
     p_show.add_argument("id", type=int, help="Numeric entry id.")
@@ -208,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "list":
+            if args.limit is not None and args.limit < 1:
+                parser.error("--limit must be a positive integer")
             try:
                 if args.since is not None:
                     db.validate_date(args.since)
@@ -225,6 +234,7 @@ def main(argv: list[str] | None = None) -> int:
                     tag=args.tag,
                     since=args.since,
                     until=args.until,
+                    limit=args.limit,
                 )
             for row in entries:
                 print(f"{row['id']}  {row['created_at']}  {row['title']}")

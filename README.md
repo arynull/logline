@@ -63,11 +63,14 @@ logline list
 logline list --mood happy
 logline list --tag work
 logline list --since 2026-09-01 --until 2026-10-01
+logline list --limit 5
 ```
 
 Newest first, one `<id>  <created_at>  <title>` line per entry.
 Filters combine with AND; `--since`/`--until` are inclusive
 `YYYY-MM-DD` dates compared to the entry's calendar date (bad date →
+exit 2). `--limit N` caps the output to the N newest entries
+(default: show all); `N` must be a positive integer (otherwise →
 exit 2). Empty database prints nothing, exit 0.
 
 ### show
