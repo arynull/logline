@@ -135,6 +135,11 @@ def import_entries(conn: sqlite3.Connection, items: Any) -> int:
         title = item.get("title")
         if not isinstance(title, str) or not title.strip():
             raise ValueError(f"entry #{index} is missing a title")
+        if len(title) > db.MAX_TITLE_LENGTH:
+            raise ValueError(
+                f"entry #{index} title must be at most "
+                f"{db.MAX_TITLE_LENGTH} characters"
+            )
         values: dict[str, str] = {}
         for name in ("body", "mood", "tags"):
             value = item.get(name, "")
@@ -148,6 +153,13 @@ def import_entries(conn: sqlite3.Connection, items: Any) -> int:
             created_at = datetime.now(UTC).isoformat(timespec="seconds")
         elif not isinstance(created_at, str):
             raise ValueError(f"entry #{index} has invalid 'created_at'")
+        else:
+            try:
+                datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+            except ValueError:
+                raise ValueError(
+                    f"entry #{index} has invalid 'created_at'"
+                ) from None
         prepared.append(
             (
                 title,
