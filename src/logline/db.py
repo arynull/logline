@@ -260,7 +260,7 @@ def list_entries(
     query = "SELECT id, title, body, created_at, mood, tags FROM entries"
     if clauses:
         query += " WHERE " + " AND ".join(clauses)
-    query += " ORDER BY id DESC"
+    query += " ORDER BY created_at DESC, id DESC"
     if limit is not None:
         if limit < 1:
             raise ValueError("limit must be a positive integer")
