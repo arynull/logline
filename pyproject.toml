@@ -2,6 +2,8 @@
 name = "logline"
 version = "1.7.1"
 description = "Minimal CLI journaling tool."
+readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.12"
 
 [project.scripts]
