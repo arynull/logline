@@ -3,6 +3,8 @@
 A minimal CLI journaling tool. SQLite-backed, stdlib-only, full-text
 search, stats, Markdown reports, and JSON export/import.
 
+![logline demo](assets/demo.gif)
+
 ## Install
 
 ```sh
