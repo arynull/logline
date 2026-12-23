@@ -6,13 +6,13 @@ search, stats, Markdown reports, and JSON export/import.
 ## Install
 
 ```sh
-pip install .
+pip install logline-cli
 ```
 
 or with pipx (isolated):
 
 ```sh
-pipx install .
+pipx install logline-cli
 ```
 
 No install needed — run straight from a checkout:
