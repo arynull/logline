@@ -1,6 +1,6 @@
 [project]
-name = "logline"
-version = "1.7.1"
+name = "logline-cli"
+version = "1.7.2"
 description = "Minimal CLI journaling tool."
 readme = "README.md"
 license = { text = "MIT" }
