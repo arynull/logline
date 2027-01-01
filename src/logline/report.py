@@ -155,7 +155,7 @@ def import_entries(conn: sqlite3.Connection, items: Any) -> int:
             raise ValueError(f"entry #{index} has invalid 'created_at'")
         else:
             try:
-                datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+                datetime.fromisoformat(created_at)
             except ValueError:
                 raise ValueError(
                     f"entry #{index} has invalid 'created_at'"
